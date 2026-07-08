@@ -16,10 +16,10 @@ public class Pot : MonoBehaviour
     // Position offsets for the 4 quadrants (TL, TR, BR, BL)
     private static readonly Vector3[] quadrantOffsets = new Vector3[]
     {
-        new Vector3(-0.27f, 0.27f, -0.1f),  // Top-Left
-        new Vector3(0.27f, 0.27f, -0.1f),   // Top-Right
-        new Vector3(0.27f, -0.27f, -0.1f),  // Bottom-Right
-        new Vector3(-0.27f, -0.27f, -0.1f)  // Bottom-Left
+        new Vector3(-0.28f, 0.28f, -0.1f),  // Top-Left
+        new Vector3(0.28f, 0.28f, -0.1f),   // Top-Right
+        new Vector3(0.28f, -0.28f, -0.1f),  // Bottom-Right
+        new Vector3(-0.28f, -0.28f, -0.1f)  // Bottom-Left
     };
 
     public void Init(int[] initialColors)
@@ -41,7 +41,7 @@ public class Pot : MonoBehaviour
                 for (int y = 0; y < 2; y++)
                     tex.SetPixel(x, y, Color.white);
             tex.Apply();
-            whiteSprite = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
+            whiteSprite = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 2f); // Set to 2f pixelsPerUnit so size is exactly 1x1 unit
         }
 
         // Create Background
@@ -51,6 +51,7 @@ public class Pot : MonoBehaviour
         bgRenderer = bgObj.AddComponent<SpriteRenderer>();
         bgRenderer.sprite = whiteSprite;
         bgRenderer.color = new Color(0.15f, 0.15f, 0.15f, 1f); // Dark background
+        bgRenderer.sortingOrder = 1;
         bgObj.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
 
         // Create Quadrants
@@ -61,7 +62,8 @@ public class Pot : MonoBehaviour
             quadObj.transform.localPosition = quadrantOffsets[i];
             quadrantRenderers[i] = quadObj.AddComponent<SpriteRenderer>();
             quadrantRenderers[i].sprite = whiteSprite;
-            quadObj.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            quadrantRenderers[i].sortingOrder = 2;
+            quadObj.transform.localScale = new Vector3(0.56f, 0.56f, 1f);
         }
     }
 

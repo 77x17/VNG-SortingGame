@@ -39,7 +39,7 @@ public class TraySlot : MonoBehaviour
                 }
             }
             tex.Apply();
-            slotSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+            slotSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         GameObject visual = new GameObject("SlotVisual");
@@ -49,6 +49,7 @@ public class TraySlot : MonoBehaviour
         slotRenderer = visual.AddComponent<SpriteRenderer>();
         slotRenderer.sprite = slotSprite;
         slotRenderer.color = new Color(0.8f, 0.8f, 0.8f, 0.2f); // subtle dashed slot
+        slotRenderer.sortingOrder = 0; // render behind pots
         
         visual.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
     }

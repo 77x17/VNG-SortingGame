@@ -65,7 +65,7 @@ public class DragDetector : MonoBehaviour
         SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>();
         foreach (var r in renderers)
         {
-            r.sortingOrder = order + (r.gameObject.name.Contains("Quadrant") ? 1 : 0);
+            r.sortingOrder = order + (r.gameObject.name.Contains("Quadrant") ? 2 : 1);
         }
     }
 }

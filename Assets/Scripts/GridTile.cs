@@ -39,7 +39,7 @@ public class GridTile : MonoBehaviour
                 }
             }
             tex.Apply();
-            borderSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+            borderSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         GameObject visual = new GameObject("TileVisual");
@@ -49,6 +49,7 @@ public class GridTile : MonoBehaviour
         tileRenderer = visual.AddComponent<SpriteRenderer>();
         tileRenderer.sprite = borderSprite;
         tileRenderer.color = new Color(1f, 1f, 1f, 0.15f); // subtle grid lines
+        tileRenderer.sortingOrder = 0; // render behind everything
         
         // Scale to matches pot background dimensions
         visual.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
