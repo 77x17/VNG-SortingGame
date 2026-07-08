@@ -440,11 +440,33 @@ public class GameManager : MonoBehaviour
             activeColorCounts[c]++;
         }
 
-        // Sort active colors by their count in pivotPot descending
+
+        // Đếm số pot cục bộ đang chứa mỗi màu active (ở slot không bị khóa)
+        Dictionary<int, int> potsContainingColor = new Dictionary<int, int>();
+        foreach (int c in activeColors)
+        {
+            int cnt = 0;
+            foreach (Pot pot in localPots)
+            {
+                for (int q = 0; q < 4; q++)
+                {
+                    if (!lockedSlots[pot][q] && pot.Colors[q] == c) { cnt++; break; }
+                }
+            }
+            potsContainingColor[c] = cnt;
+        }
+
+        // FIX: ưu tiên xử lý TRƯỚC các màu "độc quyền" (chỉ có ở 1 pot duy nhất).
+        // Nếu để màu "linh hoạt" (có mặt ở nhiều pot, dễ dồn) xử lý trước, nó có thể
+        // chiếm hết slot trống của pivot (kể cả slot đang chứa màu khác), khiến màu
+        // độc quyền kia hết chỗ và bị đè/mất khi xử lý sau.
         activeColors.Sort((a, b) =>
         {
-            int countA = 0;
-            int countB = 0;
+            int potsA = potsContainingColor[a];
+            int potsB = potsContainingColor[b];
+            if (potsA != potsB) return potsA.CompareTo(potsB); // ít pot chứa hơn -> xử lý trước
+
+            int countA = 0, countB = 0;
             for (int q = 0; q < 4; q++)
             {
                 if (pivotPot.Colors[q] == a) countA++;
@@ -455,6 +477,12 @@ public class GameManager : MonoBehaviour
 
         List<int> pendingSegments = new List<int>();
         HashSet<Pot> assignedPots = new HashSet<Pot>();
+
+        // Bản sao "trạng thái sống" để cập nhật dần qua từng vòng màu,
+        // tránh việc isMixed/countOrig đọc nhầm dữ liệu gốc đã lỗi thời.
+        Dictionary<Pot, int[]> workingColors = new Dictionary<Pot, int[]>();
+        foreach (Pot pot in localPots)
+            workingColors[pot] = (int[])pot.Colors.Clone();
 
         // 5. Distribute active colors to priority pots (one unique color per pot where possible)
         for (int i = 0; i < activeColors.Count; i++)
@@ -480,7 +508,7 @@ public class GameManager : MonoBehaviour
                 int countOrig = 0;
                 for (int q = 0; q < 4; q++)
                 {
-                    if (!lockedSlots[pot][q] && pot.Colors[q] == colorIdx) countOrig++;
+                    if (!lockedSlots[pot][q] && workingColors[pot][q] == colorIdx) countOrig++;
                 }
 
                 if (pot != pivotPot && countOrig == 0)
@@ -496,7 +524,7 @@ public class GameManager : MonoBehaviour
                     bool isMixed = false;
                     for (int q = 0; q < 4; q++)
                     {
-                        if (!lockedSlots[pivotPot][q] && pivotPot.Colors[q] > 0 && pivotPot.Colors[q] != colorIdx)
+                        if (!lockedSlots[pivotPot][q] && workingColors[pivotPot][q] > 0 && workingColors[pivotPot][q] != colorIdx)
                         {
                             isMixed = true;
                             break;
@@ -547,7 +575,7 @@ public class GameManager : MonoBehaviour
                         {
                             for (int q = 0; q < 4; q++)
                             {
-                                if (!lockedSlots[n][q] && n.Colors[q] == colorIdx) neighborHasColor = true;
+                                if (!lockedSlots[n][q] && workingColors[pivotPot][q] == colorIdx) neighborHasColor = true;
                             }
                         }
                     }
@@ -562,7 +590,7 @@ public class GameManager : MonoBehaviour
                     bool neighborHasOtherColor = false;
                     for (int q = 0; q < 4; q++)
                     {
-                        if (pot.Colors[q] > 0 && pot.Colors[q] != colorIdx)
+                        if (workingColors[pivotPot][q] > 0 && workingColors[pivotPot][q] != colorIdx)
                         {
                             neighborHasOtherColor = true;
                             break;
@@ -640,6 +668,20 @@ public class GameManager : MonoBehaviour
                 for (int q = 0; q < count; q++)
                 {
                     pendingSegments.Add(colorIdx);
+                }
+            }
+
+            foreach (Pot pot in localPots)
+            {
+                int keepCount = freeSlotsAllocated[pot].FindAll(c => c == colorIdx).Count;
+                int cleared = 0;
+                for (int q = 0; q < 4; q++)
+                {
+                    if (!lockedSlots[pot][q] && workingColors[pot][q] == colorIdx)
+                    {
+                        if (cleared < keepCount) { cleared++; }
+                        else workingColors[pot][q] = 0;
+                    }
                 }
             }
         }
